@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include <stddef.h>
 
 #include "nuo_typedefs.hpp"
@@ -179,7 +181,7 @@ template <typename T>
 class NuoIdentity : public NuoUnaryFunction<T, T>
 {
 public:
-  const T& operator()(const T& x) const { return x; }
+  T operator()(const T& x) const { return x; }
 };
 
 /* select pair class */
@@ -316,10 +318,9 @@ template <>
 class NuoHash<long double>
 {
 public:
-  size_t operator()(const long double& val)
+  size_t operator()(const long double& val) const
   {
-    return val == 0.0f ? 0 :
-      NuoBitwiseHash((const unsigned char*)&val, sizeof(long double));
+    return std::hash<long double>{}(val);
   }
 };
 

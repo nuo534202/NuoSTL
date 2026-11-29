@@ -1,6 +1,7 @@
 #include "utils/test_nuo_functional.hpp"
 
 #include <array>
+#include <functional>
 #include <iterator>
 #include <type_traits>
 #include <vector>
@@ -40,6 +41,25 @@ void CheckProjectionAlgorithm(const Projection& projection,
 
 } /* namespace */
 
+void TestNuoFunctional::TestIdentity()
+{
+  const nuostl::NuoIdentity<int> identity;
+  static_assert(std::is_same_v<decltype(identity(3)), int>);
+  NUO_TEST_CHECK(identity(3) == 3);
+
+  const int source = 7;
+  const int result = identity(source);
+  NUO_TEST_CHECK(result == source);
+}
+
+void TestNuoFunctional::TestHash()
+{
+  const long double value = 1.25L;
+  const nuostl::NuoHash<long double> hash;
+  NUO_TEST_CHECK(hash(value) == std::hash<long double>{}(value));
+  NUO_TEST_CHECK(hash(0.0L) == std::hash<long double>{}(0.0L));
+}
+
 void TestNuoFunctional::TestLogicalNot()
 {
   const nuostl::NuoLogicalNot<int> logical_not;
@@ -76,6 +96,8 @@ void TestNuoFunctional::TestProjectSecond()
 
 void TestNuoFunctional::TestSuite()
 {
+  TestIdentity();
+  TestHash();
   TestLogicalNot();
   TestProjectFirst();
   TestProjectSecond();
