@@ -20,6 +20,31 @@ namespace test
 namespace
 {
 
+void CheckSafeGcd()
+{
+  assert(nuostl::gcd(48, 18) == 6);
+  assert(nuostl::gcd(-48, 18) == 6);
+  assert(nuostl::gcd(48, -18) == 6);
+  assert(nuostl::gcd(-48, -18) == 6);
+  assert(nuostl::gcd(0, -18) == 18);
+
+  constexpr nuostl::int128 minimum =
+    -static_cast<nuostl::int128>(1) << 127;
+  assert(nuostl::gcd(minimum, -1) == 1);
+  assert(nuostl::gcd(minimum, 1) == 1);
+
+  bool overflow_caught = false;
+  try
+  {
+    nuostl::gcd(minimum, minimum);
+  }
+  catch (const std::overflow_error&)
+  {
+    overflow_caught = true;
+  }
+  assert(overflow_caught);
+}
+
 struct OverAligned
 {
   alignas(64) unsigned char payload[64];
@@ -318,6 +343,7 @@ void CheckStandardContainers()
 void TestNuoPoolAllocator::TestSuite()
 {
   CheckRawPool();
+  CheckSafeGcd();
   CheckAllocatorRequirements();
   CheckNuoAllocatorSizeAndAlignment();
   CheckOverAlignedObjects();
