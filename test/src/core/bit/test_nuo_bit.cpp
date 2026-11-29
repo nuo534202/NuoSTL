@@ -78,6 +78,7 @@ void CheckType()
   CheckUnsignedFunctions<T>(static_cast<T>(0x55));
   CheckUnsignedFunctions<T>(static_cast<T>(0x80));
   CheckUnsignedFunctions<T>(static_cast<T>(-1));
+  assert(nuostl::NuoBitCeil(std::numeric_limits<T>::max()) == 0);
 }
 
 } /* namespace */
@@ -158,6 +159,7 @@ void TestNuoBit::TestExtendedWidthFunctions()
   static_assert(nuostl::NuoBitCeil((Uint128(1) << 96) + 1) ==
                 (Uint128(1) << 97));
   static_assert(nuostl::NuoBitCeil(Uint128(0)) == Uint128(1));
+  static_assert(nuostl::NuoBitCeil(~Uint128(0)) == Uint128(0));
   static_assert(nuostl::NuoRotl(Uint128(1), 1) == Uint128(2));
   static_assert(nuostl::NuoRotr(Uint128(2), 1) == Uint128(1));
   static_assert(nuostl::NuoRotl(Uint128(1) << 127, 1) == Uint128(1));
