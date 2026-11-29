@@ -2,6 +2,8 @@
 
 #include <type_traits>
 
+#include "core/data_types/nuo_pair.hpp"
+
 namespace nuostl
 {
 
@@ -21,15 +23,11 @@ using NuoFalseType = NuoBoolConstant<false>;
 
 /* type traits */
 
-/* forward declaration */
-template <typename T1, typename T2>
-struct NuoPair;
-
 template <typename T>
 class NuoIsPair : public NuoFalseType {};
 
 template <typename T1, typename T2>
-class NuoIsPair<NuoPair<T1, T2>> : public NuoTrueType {};
+class NuoIsPair<nuo_pair<T1, T2>> : public NuoTrueType {};
 
 /* is_nothrow_swappable */
 template <typename T>

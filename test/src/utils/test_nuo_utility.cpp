@@ -7,6 +7,8 @@
 #include <type_traits>
 #include <utility>
 
+#include "core/data_types/nuo_pair.hpp"
+#include "utils/nuo_type_traits.hpp"
 #include "utils/nuo_utility.hpp"
 
 namespace test
@@ -27,6 +29,10 @@ concept HasAsConst = requires(T&& value)
 {
   nuostl::NuoAsConst(std::forward<T>(value));
 };
+
+template <typename T, T N>
+concept HasNuoMakeIntegerSequence =
+  requires { typename nuostl::NuoMakeIntegerSequence<T, N>; };
 
 } /* namespace */
 
@@ -63,6 +69,11 @@ void TestNuoUtility::TestIntegerSequence()
                              std::make_integer_sequence<int, 5>{}));
   static_assert(SameSequence(nuostl::NuoMakeIndexSequence<7>{},
                              std::make_index_sequence<7>{}));
+  static_assert(HasNuoMakeIntegerSequence<int, 3>);
+  static_assert(!HasNuoMakeIntegerSequence<int, -1>);
+  static_assert(!HasNuoMakeIntegerSequence<double, 0.0>);
+  static_assert(nuostl::NuoIsPair<nuostl::nuo_pair<int, double>>::kValue);
+  static_assert(!nuostl::NuoIsPair<std::pair<int, double>>::kValue);
 }
 
 void TestNuoUtility::TestExchange()

@@ -74,6 +74,7 @@ struct NuoMakeIntegerSequenceImpl<T, N, true, false>
 } /* namespace detail */
 
 template <typename T, T N>
+  requires (std::is_integral_v<T> && N >= 0)
 using NuoMakeIntegerSequence =
   typename detail::NuoMakeIntegerSequenceImpl<T, N>::type;
 
