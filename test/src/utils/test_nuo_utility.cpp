@@ -8,6 +8,8 @@
 #include <utility>
 
 #include "core/data_types/nuo_pair.hpp"
+#include "test_framework.hpp"
+#include "utils/nuo_exceptdef.hpp"
 #include "utils/nuo_type_traits.hpp"
 #include "utils/nuo_utility.hpp"
 
@@ -35,6 +37,49 @@ concept HasNuoMakeIntegerSequence =
   requires { typename nuostl::NuoMakeIntegerSequence<T, N>; };
 
 } /* namespace */
+
+void TestNuoUtility::TestExceptionMacros()
+{
+  bool else_taken = false;
+  if (false)
+    NUO_THROW_LENGTH_ERROR_IF(true, "unreachable");
+  else
+    else_taken = true;
+  NUO_TEST_CHECK(else_taken);
+
+  bool length_error_caught = false;
+  try
+  {
+    NUO_THROW_LENGTH_ERROR_IF(true, "length error");
+  }
+  catch (const std::length_error&)
+  {
+    length_error_caught = true;
+  }
+  NUO_TEST_CHECK(length_error_caught);
+
+  bool runtime_error_caught = false;
+  try
+  {
+    NUO_THROW_RUNTIME_ERROR_IF(true, "runtime error");
+  }
+  catch (const std::runtime_error&)
+  {
+    runtime_error_caught = true;
+  }
+  NUO_TEST_CHECK(runtime_error_caught);
+
+  bool out_of_range_caught = false;
+  try
+  {
+    NUO_THROW_OUT_OF_RANGE_IF(true, "range error");
+  }
+  catch (const std::out_of_range&)
+  {
+    out_of_range_caught = true;
+  }
+  NUO_TEST_CHECK(out_of_range_caught);
+}
 
 void TestNuoUtility::TestIntegerSequence()
 {
@@ -125,6 +170,7 @@ void TestNuoUtility::TestDeclval()
 
 void TestNuoUtility::TestSuite()
 {
+  TestExceptionMacros();
   TestIntegerSequence();
   TestExchange();
   TestAsConst();

@@ -9,6 +9,7 @@ public:
   static void TestSuite();
 
 private:
+  static void TestExceptionMacros();
   static void TestIntegerSequence();
   static void TestExchange();
   static void TestAsConst();

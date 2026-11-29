@@ -3,7 +3,9 @@
 #include <cassert>
 
 #include <algorithm>
+#include <climits>
 #include <cstdint>
+#include <limits>
 #include <list>
 #include <memory>
 #include <new>
@@ -29,7 +31,7 @@ void CheckSafeGcd()
   assert(nuostl::gcd(0, -18) == 18);
 
   constexpr nuostl::int128 minimum =
-    -static_cast<nuostl::int128>(1) << 127;
+    std::numeric_limits<nuostl::int128>::min();
   assert(nuostl::gcd(minimum, -1) == 1);
   assert(nuostl::gcd(minimum, 1) == 1);
 

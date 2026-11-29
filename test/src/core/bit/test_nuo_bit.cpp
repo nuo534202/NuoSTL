@@ -120,12 +120,14 @@ void TestNuoBit::TestByteswap()
   static_assert(nuostl::NuoByteswap<std::int32_t>(0x12345678) ==
                 static_cast<std::int32_t>(0x78563412u));
   static_assert(nuostl::NuoByteswap(Flags(0x1234)) == Flags(0x3412));
+#if defined(__SIZEOF_INT128__)
   static_assert(nuostl::NuoByteswap(nuostl::uint128(1)) ==
                 (nuostl::uint128(1) << 120));
   static_assert(
     nuostl::NuoByteswap(
       nuostl::NuoByteswap(nuostl::uint128(0x0123456789ABCDEFull))) ==
     nuostl::uint128(0x0123456789ABCDEFull));
+#endif
 }
 
 void TestNuoBit::TestStandardUnsignedFunctions()
@@ -138,6 +140,7 @@ void TestNuoBit::TestStandardUnsignedFunctions()
 
 void TestNuoBit::TestExtendedWidthFunctions()
 {
+#if defined(__SIZEOF_INT128__)
   using Uint128 = nuostl::uint128;
   static_assert(nuostl::NuoPopcount(Uint128(0)) == 0);
   static_assert(nuostl::NuoPopcount(Uint128(0xFFFFFFFFFFFFFFFFull)) == 64);
@@ -165,6 +168,7 @@ void TestNuoBit::TestExtendedWidthFunctions()
   static_assert(nuostl::NuoRotl(Uint128(1) << 127, 1) == Uint128(1));
   static_assert(nuostl::NuoRotl(Uint128(1), -1) ==
                 (Uint128(1) << 127));
+#endif
 }
 
 void TestNuoBit::TestConstraints()

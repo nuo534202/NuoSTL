@@ -1,5 +1,6 @@
 #include "utils/nuo_math.hpp"
 
+#include <climits>
 #include <stdexcept>
 
 namespace nuostl
@@ -7,8 +8,9 @@ namespace nuostl
 
 int128 gcd(int128 a, int128 b)
 {
+    constexpr int bits = static_cast<int>(sizeof(uint128) * CHAR_BIT);
     const uint128 max_positive =
-        (static_cast<uint128>(1) << 127) - static_cast<uint128>(1);
+        (static_cast<uint128>(1) << (bits - 1)) - static_cast<uint128>(1);
     const auto magnitude = [](int128 value)
     {
         if (value < 0)
