@@ -34,6 +34,8 @@ constexpr T nuo_bit_ceil(T x)
         ux |= (ux >> 16);
     if constexpr (sizeof(UT) > 4)
         ux |= (ux >> 32);
+    if constexpr (sizeof(UT) > 8)
+        ux |= (ux >> 64);
     ux++;
 
     return static_cast<T>(ux);

@@ -153,6 +153,10 @@ void TestNuoBit::TestExtendedWidthFunctions()
   static_assert(nuostl::NuoBitWidth(Uint128(1) << 64) == 65);
   static_assert(nuostl::NuoBitFloor(Uint128(1) << 64) == (Uint128(1) << 64));
   static_assert(nuostl::NuoBitCeil(Uint128(1) << 64) == (Uint128(1) << 64));
+  static_assert(nuostl::NuoBitCeil((Uint128(1) << 64) + 1) ==
+                (Uint128(1) << 65));
+  static_assert(nuostl::NuoBitCeil((Uint128(1) << 96) + 1) ==
+                (Uint128(1) << 97));
   static_assert(nuostl::NuoBitCeil(Uint128(0)) == Uint128(1));
   static_assert(nuostl::NuoRotl(Uint128(1), 1) == Uint128(2));
   static_assert(nuostl::NuoRotr(Uint128(2), 1) == Uint128(1));
