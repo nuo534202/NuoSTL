@@ -16,6 +16,7 @@ private:
   static void TestAliasing();
   static void TestUniquePtrConversion();
   static void TestArrays();
+  static void TestAllocationOverflow();
   static void TestWeakPtr();
   static void TestEnableSharedFromThis();
   static void TestCyclicReferences();

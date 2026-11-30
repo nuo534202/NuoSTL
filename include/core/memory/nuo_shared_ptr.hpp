@@ -4,6 +4,7 @@
 #include <compare>
 #include <cstddef>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <new>
 #include <ostream>
@@ -270,6 +271,25 @@ struct alignas(std::max_align_t) NuoSharedArrayUnit
   unsigned char byte;
 };
 
+template <typename Element>
+constexpr std::size_t NuoSharedArrayUnitCount(std::size_t offset,
+                                              std::size_t size)
+{
+  constexpr std::size_t maximum =
+    std::numeric_limits<std::size_t>::max();
+  if (size > (maximum - offset) / sizeof(Element))
+  {
+    throw std::bad_alloc();
+  }
+  const std::size_t bytes = offset + size * sizeof(Element);
+  constexpr std::size_t unit_size = sizeof(NuoSharedArrayUnit);
+  if (bytes > maximum - (unit_size - 1))
+  {
+    throw std::bad_alloc();
+  }
+  return (bytes + unit_size - 1) / unit_size;
+}
+
 /* The array form allocates the control block and the element array in one
    allocator allocation. The control block starts at the allocation address
    and the elements follow at an aligned offset. */
@@ -341,8 +361,18 @@ public:
   static constexpr std::size_t StorageOffset()
   {
     constexpr std::size_t alignment = alignof(std::max_align_t);
-    return ((sizeof(NuoAllocatedSharedArrayControl) + alignment - 1) /
-            alignment) * alignment;
+    constexpr std::size_t maximum =
+      std::numeric_limits<std::size_t>::max();
+    if constexpr (sizeof(NuoAllocatedSharedArrayControl) >
+                  maximum - (alignment - 1))
+    {
+      return maximum;
+    }
+    else
+    {
+      return ((sizeof(NuoAllocatedSharedArrayControl) + alignment - 1) /
+              alignment) * alignment;
+    }
   }
 
 protected:
@@ -1549,9 +1579,8 @@ NuoSharedPtr<T> NuoAllocateShared(const Alloc& allocator, std::size_t size)
     template rebind_alloc<Unit>;
   using UnitPointer = typename NuoAllocatorTraits<UnitAllocator>::pointer;
 
-  const std::size_t bytes =
-    Control::StorageOffset() + size * sizeof(Element);
-  const std::size_t units = (bytes + sizeof(Unit) - 1) / sizeof(Unit);
+  const std::size_t units =
+    detail::NuoSharedArrayUnitCount<Element>(Control::StorageOffset(), size);
   UnitAllocator unit_allocator(allocator);
   UnitPointer raw =
     NuoAllocatorTraits<UnitAllocator>::allocate(unit_allocator, units);
@@ -1610,9 +1639,8 @@ NuoSharedPtr<T> NuoAllocateSharedForOverwrite(const Alloc& allocator,
     template rebind_alloc<Unit>;
   using UnitPointer = typename NuoAllocatorTraits<UnitAllocator>::pointer;
 
-  const std::size_t bytes =
-    Control::StorageOffset() + size * sizeof(Element);
-  const std::size_t units = (bytes + sizeof(Unit) - 1) / sizeof(Unit);
+  const std::size_t units =
+    detail::NuoSharedArrayUnitCount<Element>(Control::StorageOffset(), size);
   UnitAllocator unit_allocator(allocator);
   UnitPointer raw =
     NuoAllocatorTraits<UnitAllocator>::allocate(unit_allocator, units);

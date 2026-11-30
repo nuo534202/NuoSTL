@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <new>
 #include <sstream>
@@ -124,6 +125,52 @@ struct Node
   nuostl::NuoWeakPtr<Node> previous;
   int* alive_;
 };
+
+template <typename T>
+struct FailingAllocationAllocator
+{
+  using value_type = T;
+
+  template <typename U>
+  struct rebind
+  {
+    using other = FailingAllocationAllocator<U>;
+  };
+
+  FailingAllocationAllocator() = default;
+
+  template <typename U>
+  FailingAllocationAllocator(
+    const FailingAllocationAllocator<U>&) noexcept
+  {
+  }
+
+  T* allocate(std::size_t)
+  {
+    ++calls;
+    throw std::bad_alloc();
+  }
+
+  void deallocate(T*, std::size_t) noexcept
+  {
+  }
+
+  static inline std::size_t calls = 0;
+};
+
+template <typename T, typename U>
+bool operator==(const FailingAllocationAllocator<T>&,
+                const FailingAllocationAllocator<U>&) noexcept
+{
+  return true;
+}
+
+template <typename T, typename U>
+bool operator!=(const FailingAllocationAllocator<T>&,
+                const FailingAllocationAllocator<U>&) noexcept
+{
+  return false;
+}
 
 } /* namespace */
 
@@ -324,6 +371,39 @@ void TestNuoSharedPtr::TestArrays()
   assert(base[0].Value() == 1 && base.UseCount() == 1);
 }
 
+void TestNuoSharedPtr::TestAllocationOverflow()
+{
+  const std::size_t maximum = std::numeric_limits<std::size_t>::max();
+  using Allocator = FailingAllocationAllocator<int>;
+
+  Allocator::calls = 0;
+  bool allocation_error_caught = false;
+  try
+  {
+    (void)nuostl::NuoAllocateShared<int[]>(Allocator{}, maximum);
+  }
+  catch (const std::bad_alloc&)
+  {
+    allocation_error_caught = true;
+  }
+  assert(allocation_error_caught);
+  assert(Allocator::calls == 0);
+
+  Allocator::calls = 0;
+  allocation_error_caught = false;
+  try
+  {
+    (void)nuostl::NuoAllocateSharedForOverwrite<int[]>(
+      Allocator{}, maximum);
+  }
+  catch (const std::bad_alloc&)
+  {
+    allocation_error_caught = true;
+  }
+  assert(allocation_error_caught);
+  assert(Allocator::calls == 0);
+}
+
 void TestNuoSharedPtr::TestWeakPtr()
 {
   nuostl::NuoSharedPtr<int> value(new int(11));
@@ -515,6 +595,7 @@ void TestNuoSharedPtr::TestSuite()
   TestAliasing();
   TestUniquePtrConversion();
   TestArrays();
+  TestAllocationOverflow();
   TestWeakPtr();
   TestEnableSharedFromThis();
   TestCyclicReferences();
