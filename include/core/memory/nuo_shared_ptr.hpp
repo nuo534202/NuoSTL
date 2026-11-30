@@ -41,6 +41,19 @@ struct NuoNoEnableSharedBase
 {
 };
 
+template <typename From, typename To>
+concept NuoSharedArrayCompatible =
+  std::is_convertible_v<From (*)[], To (*)[]>;
+
+template <typename T, typename U>
+concept NuoSharedPtrComparable =
+  (!std::is_array_v<T> && !std::is_array_v<U>) ||
+  (std::is_array_v<T> && std::is_array_v<U> &&
+   (NuoSharedArrayCompatible<std::remove_extent_t<T>,
+                            std::remove_extent_t<U>> ||
+    NuoSharedArrayCompatible<std::remove_extent_t<U>,
+                            std::remove_extent_t<T>>));
+
 template <typename T>
 NuoEnableSharedFromThis<T>* NuoEnableSharedBase(
   NuoEnableSharedFromThis<T>* pointer) noexcept
@@ -962,14 +975,14 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   explicit NuoSharedPtr(Y* pointer)
   {
     Initialize(pointer, NuoDefaultDelete<Y[]>());
   }
 
   template <typename Y, typename D>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr(Y* pointer, D deleter)
   {
     Initialize(pointer, std::forward<D>(deleter));
@@ -986,7 +999,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr(const NuoSharedPtr<Y[]>& other) noexcept
     : pointer_(other.pointer_)
     , control_(other.control_)
@@ -1006,7 +1019,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr(NuoSharedPtr<Y[]>&& other) noexcept
     : pointer_(other.pointer_)
     , control_(other.control_)
@@ -1016,7 +1029,7 @@ public:
   }
 
   template <typename Y, typename D>
-    requires (std::is_convertible_v<typename NuoUniquePtr<Y[], D>::pointer, T*>)
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr(NuoUniquePtr<Y[], D>&& other)
   {
     std::decay_t<D> deleter = std::move(other.GetDeleter());
@@ -1025,6 +1038,7 @@ public:
   }
 
   template <typename Y>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr(const NuoSharedPtr<Y[]>& other, T* pointer) noexcept
     : pointer_(pointer)
     , control_(other.control_)
@@ -1036,6 +1050,7 @@ public:
   }
 
   template <typename Y>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr(NuoSharedPtr<Y[]>&& other, T* pointer) noexcept
     : pointer_(pointer)
     , control_(other.control_)
@@ -1059,7 +1074,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr& operator=(const NuoSharedPtr<Y[]>& other) noexcept
   {
     NuoSharedPtr(other).Swap(*this);
@@ -1080,7 +1095,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoSharedPtr& operator=(NuoSharedPtr<Y[]>&& other) noexcept
   {
     Reset();
@@ -1134,7 +1149,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   void Reset(Y* pointer)
   {
     NuoSharedPtr replacement(pointer);
@@ -1142,7 +1157,7 @@ public:
   }
 
   template <typename Y, typename D>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   void Reset(Y* pointer, D deleter)
   {
     NuoSharedPtr replacement(pointer, std::forward<D>(deleter));
@@ -1226,7 +1241,7 @@ public:
   constexpr NuoWeakPtr() noexcept = default;
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoWeakPtr(const NuoSharedPtr<Y[]>& shared) noexcept
     : pointer_(shared.pointer_)
     , control_(shared.control_)
@@ -1248,7 +1263,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoWeakPtr(const NuoWeakPtr<Y[]>& other) noexcept
     : pointer_(other.pointer_)
     , control_(other.control_)
@@ -1268,7 +1283,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoWeakPtr(NuoWeakPtr<Y[]>&& other) noexcept
     : pointer_(other.pointer_)
     , control_(other.control_)
@@ -1292,7 +1307,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoWeakPtr& operator=(const NuoWeakPtr<Y[]>& other) noexcept
   {
     NuoWeakPtr(other).Swap(*this);
@@ -1300,7 +1315,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoWeakPtr& operator=(const NuoSharedPtr<Y[]>& shared) noexcept
   {
     NuoWeakPtr(shared).Swap(*this);
@@ -1321,7 +1336,7 @@ public:
   }
 
   template <typename Y>
-    requires std::is_convertible_v<Y*, T*>
+    requires detail::NuoSharedArrayCompatible<Y, T>
   NuoWeakPtr& operator=(NuoWeakPtr<Y[]>&& other) noexcept
   {
     Reset();
@@ -1711,6 +1726,7 @@ NuoSharedPtr<T> NuoReinterpretPointerCast(
 template <typename T, typename U>
 constexpr bool operator==(const NuoSharedPtr<T>& lhs,
                           const NuoSharedPtr<U>& rhs) noexcept
+  requires detail::NuoSharedPtrComparable<T, U>
 {
   return lhs.Get() == rhs.Get();
 }
@@ -1718,10 +1734,11 @@ constexpr bool operator==(const NuoSharedPtr<T>& lhs,
 template <typename T, typename U>
 constexpr auto operator<=>(const NuoSharedPtr<T>& lhs,
                            const NuoSharedPtr<U>& rhs) noexcept
-  requires requires
-  {
-    std::compare_three_way{}(lhs.Get(), rhs.Get());
-  }
+  requires detail::NuoSharedPtrComparable<T, U> &&
+  (requires
+   {
+     std::compare_three_way{}(lhs.Get(), rhs.Get());
+   })
 {
   return std::compare_three_way{}(lhs.Get(), rhs.Get());
 }

@@ -172,6 +172,29 @@ bool operator!=(const FailingAllocationAllocator<T>&,
   return false;
 }
 
+template <typename From, typename To>
+concept CanConstructSharedArray = requires
+{
+  nuostl::NuoSharedPtr<To[]>(
+    std::declval<const nuostl::NuoSharedPtr<From[]>&>());
+};
+
+template <typename From, typename To>
+concept CanResetSharedArray = requires(
+  nuostl::NuoSharedPtr<To[]>& target,
+  From* pointer)
+{
+  target.Reset(pointer);
+};
+
+template <typename Left, typename Right>
+concept CanCompareSharedArrays = requires(
+  const nuostl::NuoSharedPtr<Left[]>& left,
+  const nuostl::NuoSharedPtr<Right[]>& right)
+{
+  left == right;
+};
+
 } /* namespace */
 
 void TestNuoSharedPtr::TestConstructionAndCounting()
@@ -363,12 +386,19 @@ void TestNuoSharedPtr::TestArrays()
   std::hash<nuostl::NuoSharedPtr<int[]>> hasher;
   assert(hasher(values) == hasher(values));
 
-  nuostl::NuoSharedPtr<Derived[]> derived(new Derived[2]);
-  nuostl::NuoSharedPtr<Base[]> base(derived);
-  assert(base[0].Value() == 1 && base[1].Value() == 1);
-  assert(derived.UseCount() == 2);
-  base.Reset(new Derived[2]);
-  assert(base[0].Value() == 1 && base.UseCount() == 1);
+  nuostl::NuoSharedPtr<const int[]> const_values(values);
+  assert(const_values.Get() == values.Get());
+  assert(const_values[1] == 2);
+  assert(values.UseCount() == 3);
+  nuostl::NuoSharedPtr<const int[]> raw_const(new int[2]{7, 8});
+  assert(raw_const[0] == 7 && raw_const[1] == 8);
+
+  static_assert(CanConstructSharedArray<int, const int>);
+  static_assert(!CanConstructSharedArray<Derived, Base>);
+  static_assert(CanResetSharedArray<int, const int>);
+  static_assert(!CanResetSharedArray<Derived, Base>);
+  static_assert(CanCompareSharedArrays<int, const int>);
+  static_assert(!CanCompareSharedArrays<Derived, Base>);
 }
 
 void TestNuoSharedPtr::TestAllocationOverflow()
