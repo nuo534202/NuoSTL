@@ -2,6 +2,7 @@
 
 #include <assert.h>
 
+#include <memory>
 #include <string>
 #include <tuple>
 #include <limits>
@@ -13,6 +14,18 @@
 
 using nuostl::nuo_pair;
 using nuostl::nuo_make_pair;
+
+namespace {
+
+struct LessOnly {
+    int value;
+};
+
+bool operator<(const LessOnly& lhs, const LessOnly& rhs) {
+    return lhs.value < rhs.value;
+}
+
+} /* namespace */
 
 
 /* ------------------------------------------------- */
@@ -40,6 +53,9 @@ void test::Test_Nuo_Pair::test_compile_time() {
     static_assert(constexpr_np.first == 0 && constexpr_np.second == 0, "constexpr default init");
     static_assert(noexcept(nuostl::nuo_pair<int, int>()), "default constructor must be noexcept");
     static_assert(noexcept(nuostl::nuo_pair<int, int>(1, 2)), "value constructor must be noexcept");
+    constexpr auto constexpr_pair = nuo_make_pair(1, 2);
+    static_assert(constexpr_pair.first == 1 && constexpr_pair.second == 2,
+                  "make_pair must preserve constexpr construction");
 }
 
 /* ------------------------------------------------- */
@@ -143,6 +159,17 @@ void test::Test_Nuo_Pair::test_operator() {
     assert(e2 > e1);
     assert(e1 <= e2 && e2 >= e1);
 
+    /* relational operators only require operator< for both elements */
+    nuo_pair<LessOnly, LessOnly> less_only_low({1}, {2});
+    nuo_pair<LessOnly, LessOnly> less_only_high({1}, {3});
+    assert(less_only_low < less_only_high);
+    assert(less_only_low <= less_only_high);
+    assert(less_only_high > less_only_low);
+    assert(less_only_high >= less_only_low);
+    nuo_pair<LessOnly, LessOnly> less_only_equal({1}, {2});
+    assert(less_only_low <= less_only_equal);
+    assert(less_only_low >= less_only_equal);
+
     /* arithmetic operators */
     auto sum = a + c; 
     assert(sum.first == 7 && sum.second == 10);
@@ -231,6 +258,14 @@ void test::Test_Nuo_Pair::test_make_pair() {
     auto r = nuo_make_pair("hello", 42);
     assert(std::string(r.first) == std::string("hello"));
     assert(r.second == 42);
+
+    auto move_only = nuo_make_pair(
+        std::make_unique<int>(7), std::make_unique<std::string>("seven"));
+    static_assert(std::is_same_v<
+        decltype(move_only),
+        nuo_pair<std::unique_ptr<int>, std::unique_ptr<std::string>>>);
+    assert(*move_only.first == 7);
+    assert(*move_only.second == "seven");
 }
 
 /* ------------------------------------------------- */

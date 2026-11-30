@@ -85,8 +85,10 @@ public:
 };
 
 template<typename T1, typename T2>
-nuo_pair<T1, T2> nuo_make_pair(T1 _first, T2 _second) {
-    return nuo_pair<T1, T2>(_first, _second);
+constexpr nuo_pair<std::decay_t<T1>, std::decay_t<T2>>
+nuo_make_pair(T1&& _first, T2&& _second) {
+    using Pair = nuo_pair<std::decay_t<T1>, std::decay_t<T2>>;
+    return Pair(std::forward<T1>(_first), std::forward<T2>(_second));
 }
 
 /* ------------------------------ */
@@ -96,29 +98,27 @@ nuo_pair<T1, T2> nuo_make_pair(T1 _first, T2 _second) {
 template<typename T1, typename T2>
 bool nuo_pair<T1, T2>::operator<(const nuo_pair& np) const {
     nuo_type_check(np);
-    if (first == np.first) return second < np.second;
-    else return first < np.first;
+    if (first < np.first) return true;
+    if (np.first < first) return false;
+    return second < np.second;
 }
 
 template<typename T1, typename T2>
 bool nuo_pair<T1, T2>::operator<=(const nuo_pair& np) const {
     nuo_type_check(np);
-    if (first == np.first) return second <= np.second;
-    else return first < np.first;
+    return !(np < *this);
 }
 
 template<typename T1, typename T2>
 bool nuo_pair<T1, T2>::operator>(const nuo_pair& np) const {
     nuo_type_check(np);
-    if (first == np.first) return second > np.second;
-    else return first > np.first;
+    return np < *this;
 }
 
 template<typename T1, typename T2>
 bool nuo_pair<T1, T2>::operator>=(const nuo_pair& np) const {
     nuo_type_check(np);
-    if (first == np.first) return second >= np.second;
-    else return first > np.first;
+    return !(*this < np);
 }
 
 template<typename T1, typename T2>

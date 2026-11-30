@@ -441,6 +441,13 @@ constexpr Type NuoMakeFromTuple(Tuple&& tuple)
 namespace NuoTupleDetail
 {
 
+template <class Left, class Right>
+concept HasEqualityComparison =
+  requires(const Left& left, const Right& right)
+{
+  left == right;
+};
+
 template <class Left, class Right, std::size_t... Indices>
 constexpr bool Equal(const Left& left, const Right& right,
                      std::index_sequence<Indices...>)
@@ -481,6 +488,7 @@ constexpr auto CompareTuples(const Left& left, const Right& right,
 
 template <class... Left, class... Right>
   requires (sizeof...(Left) == sizeof...(Right))
+           && (NuoTupleDetail::HasEqualityComparison<Left, Right> && ...)
 constexpr bool operator==(const NuoTuple<Left...>& left,
                           const NuoTuple<Right...>& right)
 {

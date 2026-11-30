@@ -61,6 +61,20 @@ struct CopyOnly
   int value;
 };
 
+struct EqualityDisabled
+{
+  int value;
+};
+
+bool operator==(const EqualityDisabled&, const EqualityDisabled&) = delete;
+
+template <class Left, class Right>
+concept CanCompareNuoTuplesEqual = requires(const Left& left,
+                                            const Right& right)
+{
+  left == right;
+};
+
 CopyOnly::CopyOnly(int value) : value(value)
 {
 }
@@ -75,6 +89,15 @@ bool operator<(const LessOnly& left, const LessOnly& right)
 void TestNuoTuple::TestNuoTupleSuite()
 {
   using Tuple = nuostl::NuoTuple<int, std::string>;
+  static_assert(CanCompareNuoTuplesEqual<
+    nuostl::NuoTuple<int>, nuostl::NuoTuple<long>>);
+  static_assert(CanCompareNuoTuplesEqual<
+    nuostl::NuoTuple<>, nuostl::NuoTuple<>>);
+  static_assert(!CanCompareNuoTuplesEqual<
+    nuostl::NuoTuple<EqualityDisabled>,
+    nuostl::NuoTuple<EqualityDisabled>>);
+  static_assert(!CanCompareNuoTuplesEqual<
+    nuostl::NuoTuple<int>, nuostl::NuoTuple<std::string>>);
   static_assert(std::tuple_size_v<Tuple> == 2);
   static_assert(std::is_same_v<std::tuple_element_t<0, Tuple>, int>);
   static_assert(std::is_same_v<std::tuple_element_t<1, Tuple>, std::string>);
