@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 namespace nuostl
 {
 
@@ -11,11 +13,16 @@ namespace nuostl
 template <typename T>
 constexpr T* NuoAddressof(T& value) noexcept
 {
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_addressof)
   return __builtin_addressof(value);
 #else
-  return reinterpret_cast<T*>(
-    &const_cast<char&>(reinterpret_cast<const volatile char&>(value)));
+  return std::addressof(value);
+#endif
+#elif defined(_MSC_VER) || (defined(__GNUC__) && __GNUC__ >= 7)
+  return __builtin_addressof(value);
+#else
+  return std::addressof(value);
 #endif
 }
 

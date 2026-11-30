@@ -21,6 +21,11 @@ enum class NuoAlignValT : std::size_t
 inline void* NuoAlign(std::size_t alignment, std::size_t size,
                       void*& pointer, std::size_t& space)
 {
+  if (alignment == 0 || (alignment & (alignment - 1)) != 0)
+  {
+    return nullptr;
+  }
+
   const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(pointer);
   const std::size_t misalignment =
     static_cast<std::size_t>(address % alignment);

@@ -187,6 +187,8 @@ struct PairValue
 
 void TestNuoAllocatorTraits::TestPointerTraits()
 {
+  static_assert(std::is_same_v<nuostl::NuoPointerTraits<int*>::pointer,
+                               int*>);
   static_assert(std::is_same_v<nuostl::NuoPointerTraits<int*>::element_type,
                                int>);
   static_assert(std::is_same_v<
@@ -200,6 +202,8 @@ void TestNuoAllocatorTraits::TestPointerTraits()
   assert(nuostl::NuoPointerTraits<int*>::pointer_to(value) == &value);
 
   using Fancy = FancyPointer<int>;
+  static_assert(std::is_same_v<nuostl::NuoPointerTraits<Fancy>::pointer,
+                               Fancy>);
   static_assert(std::is_same_v<nuostl::NuoPointerTraits<Fancy>::element_type,
                                int>);
   static_assert(std::is_same_v<

@@ -41,6 +41,11 @@ struct OverloadedAddress
   }
 };
 
+inline constexpr OverloadedAddress kOverloadedAddressObject{};
+
+static_assert(nuostl::NuoAddressof(kOverloadedAddressObject) ==
+              std::addressof(kOverloadedAddressObject));
+
 struct Tracked
 {
   inline static int constructions = 0;

@@ -45,6 +45,7 @@ struct NuoPointerTraitsRebind<
 template <typename Ptr>
 struct NuoPointerTraits
 {
+  using pointer = Ptr;
   using element_type = typename Ptr::element_type;
   using difference_type =
     typename detail::NuoPointerTraitsDifference<Ptr>::type;
@@ -61,6 +62,7 @@ struct NuoPointerTraits
 template <typename T>
 struct NuoPointerTraits<T*>
 {
+  using pointer = T*;
   using element_type = T;
   using difference_type = std::ptrdiff_t;
 

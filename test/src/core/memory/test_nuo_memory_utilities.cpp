@@ -100,6 +100,20 @@ void TestNuoMemoryUtilities::TestAlign()
   assert(nuostl::NuoAlign(16, 16, failing_pointer, failing_space) == nullptr);
   assert(failing_pointer == buffer + 1);
   assert(failing_space == 8);
+
+  void* zero_alignment_pointer = buffer + 2;
+  std::size_t zero_alignment_space = sizeof(buffer) - 2;
+  assert(nuostl::NuoAlign(
+           0, 1, zero_alignment_pointer, zero_alignment_space) == nullptr);
+  assert(zero_alignment_pointer == buffer + 2);
+  assert(zero_alignment_space == sizeof(buffer) - 2);
+
+  void* non_power_of_two_pointer = buffer + 4;
+  std::size_t non_power_of_two_space = sizeof(buffer) - 4;
+  assert(nuostl::NuoAlign(3, 1, non_power_of_two_pointer,
+                          non_power_of_two_space) == nullptr);
+  assert(non_power_of_two_pointer == buffer + 4);
+  assert(non_power_of_two_space == sizeof(buffer) - 4);
 }
 
 void TestNuoMemoryUtilities::TestAlignVal()
